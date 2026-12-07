@@ -1,14 +1,28 @@
-# Keeps the SHA-pinned GitHub Actions and the Docker base image current.
+# Dependabot: at most one grouped pull request a month per ecosystem, to keep the noise down.
+# Libraries: minor and patch versions only; major versions are updated by hand, when there is a
+# reason. GitHub Actions: every update, majors included, in one pull request.
+# Security updates for vulnerable dependencies are separate and still come as soon as needed.
 version: 2
 updates:
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 3
     groups:
-      actions:
+      github-actions:
         patterns: ["*"]
+
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      dependencies:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
