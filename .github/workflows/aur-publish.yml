@@ -28,7 +28,7 @@ jobs:
       - name: Generate PKGBUILD and .SRCINFO
         run: |
           mkdir -p /tmp/aur-push
-          
+
           cat > /tmp/aur-push/PKGBUILD << 'PKGEOF'
           # Maintainer: Aleksei Aleinikov <contact@alekseialeinikov.com>
           pkgname=clawsec

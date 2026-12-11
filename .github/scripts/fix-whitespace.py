@@ -2,7 +2,7 @@
 """Trim trailing whitespace and add a missing final newline in tracked text files.
 
 Markdown is skipped (two trailing spaces are a line break there), as are
-generated or vendored files. Prints each file it changes; exits 0 either way.
+workflow files (the workflow token may not change them) and generated files. Prints each file it changes; exits 0 either way.
 """
 import subprocess
 import sys
@@ -10,7 +10,8 @@ import sys
 PATTERNS = ["*.c", "*.h", "*.cc", "*.sh", "*.py", "*.yml", "*.yaml", "*.fish",
             "*.bash", "*.service", "*.cff", "Makefile", "Dockerfile", "PKGBUILD",
             "completions/_clawsec"]
-SKIP_PREFIXES = ("releases/", "tests/spake2_vectors.h")
+# Workflow files are skipped: GITHUB_TOKEN may not push changes to them.
+SKIP_PREFIXES = ("releases/", "tests/spake2_vectors.h", ".github/workflows/")
 
 files = subprocess.run(["git", "ls-files", "-z", "--", *PATTERNS],
                        check=True, capture_output=True).stdout.split(b"\0")
