@@ -14,7 +14,6 @@ FROM ${ALPINE} AS build
 RUN apk add --no-cache build-base linux-headers openssl-dev argon2-dev zlib-dev
 WORKDIR /build
 COPY src/ ./src/
-COPY tests/ ./tests/
 RUN cd src && make clean && make alpine && ./clawsec --version
 
 FROM ${ALPINE}
