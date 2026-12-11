@@ -45,7 +45,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: clawsec
-        image: ghcr.io/lf3551/clawsec:3
+        image: ghcr.io/lf3551/clawsec:4
         ports:
         - containerPort: 8888
         # -K: one handler per client, bounded by --max-clients
