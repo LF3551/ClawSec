@@ -10,6 +10,12 @@ services:
       CLAWSEC_PASSWORD: ${CLAWSEC_PASSWORD:?set CLAWSEC_PASSWORD}
     command: ["-l", "-p", "8888", "-K", "-v"]
     restart: unless-stopped
+    # Same restrictions as deploy/kubernetes.yaml: ClawSec needs no
+    # capabilities and, without --recv, no writable filesystem
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     networks:
       - clawsec-net
 
@@ -21,6 +27,10 @@ services:
     environment:
       CLAWSEC_PASSWORD: ${CLAWSEC_PASSWORD:?set CLAWSEC_PASSWORD}
     command: ["clawsec-server", "8888"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     stdin_open: true
     tty: true
     networks:
