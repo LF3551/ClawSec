@@ -47,7 +47,7 @@ wait_port() {
     local hex
     hex=$(printf ':%04X ' "$1")
     for _ in $(seq 50); do
-        grep -q "$hex[0-9A-F:]* 0A " /proc/net/tcp /proc/net/tcp6 2>/dev/null && return 0
+        grep -q "${hex}[0-9A-F:]* 0A " /proc/net/tcp /proc/net/tcp6 2>/dev/null && return 0
         sleep 0.1
     done
     return 1
@@ -471,7 +471,7 @@ else
 fi
 kill "$SRV" 2>/dev/null; wait "$SRV" 2>/dev/null
 
-if CLAWSEC_PASSWORD= "$BIN" 127.0.0.1 1 < /dev/null 2>&1 | grep -q 'password required\|empty password'; then
+if CLAWSEC_PASSWORD='' "$BIN" 127.0.0.1 1 < /dev/null 2>&1 | grep -q 'password required\|empty password'; then
     echo "  [E2E] no password source without a terminal: clear error ... PASS"; PASS=$((PASS + 1))
 else
     echo "  [E2E] no password source without a terminal: clear error ... FAIL"; FAIL=$((FAIL + 1))

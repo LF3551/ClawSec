@@ -266,13 +266,13 @@ hub_test() {
 # IPv6 NAT (--masquerade with --tun6): the host behind the server has no
 # route back to the VPN prefix, so replies only arrive if the server NATs
 nat6_test() {
-    local S=clawsec-n6-srv C=clawsec-n6-cli I=clawsec-n6-net n
-    for n in "$S" "$C" "$I"; do ip netns add "$n"; ip netns exec "$n" ip link set lo up; done
+    local S=clawsec-n6-srv CN=clawsec-n6-cli I=clawsec-n6-net n
+    for n in "$S" "$CN" "$I"; do ip netns add "$n"; ip netns exec "$n" ip link set lo up; done
     ip link add n6a type veth peer name n6b
-    ip link set n6a netns "$S"; ip link set n6b netns "$C"
+    ip link set n6a netns "$S"; ip link set n6b netns "$CN"
     ip netns exec "$S" ip addr add 192.168.239.1/24 dev n6a; ip netns exec "$S" ip link set n6a up
-    ip netns exec "$C" ip addr add 192.168.239.2/24 dev n6b; ip netns exec "$C" ip link set n6b up
-    ip netns exec "$C" ip route add default via 192.168.239.1
+    ip netns exec "$CN" ip addr add 192.168.239.2/24 dev n6b; ip netns exec "$CN" ip link set n6b up
+    ip netns exec "$CN" ip route add default via 192.168.239.1
     ip link add n6c type veth peer name n6d
     ip link set n6c netns "$S"; ip link set n6d netns "$I"
     ip netns exec "$S" ip -6 addr add 2001:db8:239::1/64 dev n6c nodad
@@ -283,14 +283,14 @@ nat6_test() {
         --tun6 fd00:239::1/64 --masquerade </dev/null >/dev/null 2>&1 &
     local SV=$!
     sleep 0.8
-    ip netns exec "$C" timeout 30 "$BIN" -k "$KEY" --tun auto --default-route 192.168.239.1 9000 \
+    ip netns exec "$CN" timeout 30 "$BIN" -k "$KEY" --tun auto --default-route 192.168.239.1 9000 \
         </dev/null >/dev/null 2>&1 &
     local CL=$!
     for _ in $(seq 40); do
-        ip netns exec "$C" ip -6 route 2>/dev/null | grep -q '^::/1' && break
+        ip netns exec "$CN" ip -6 route 2>/dev/null | grep -q '^::/1' && break
         sleep 0.1
     done
-    if ip netns exec "$C" ping -6 -c2 -i0.2 -W2 2001:db8:239::2 >/dev/null 2>&1; then
+    if ip netns exec "$CN" ping -6 -c2 -i0.2 -W2 2001:db8:239::2 >/dev/null 2>&1; then
         echo "  [E2E] VPN hub: IPv6 NAT (--masquerade --tun6) ... PASS"; PASS=$((PASS + 1))
     else
         echo "  [E2E] VPN hub: IPv6 NAT (--masquerade --tun6) ... FAIL"; FAIL=$((FAIL + 1))
@@ -302,7 +302,7 @@ nat6_test() {
     else
         echo "  [E2E] VPN hub: IPv6 NAT removed on exit ... PASS"; PASS=$((PASS + 1))
     fi
-    for n in "$S" "$C" "$I"; do ip netns del "$n"; done
+    for n in "$S" "$CN" "$I"; do ip netns del "$n"; done
 }
 
 # Multi-client hub with the UDP data channel (-K --tun-udp): the hub runs
