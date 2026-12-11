@@ -1,0 +1,44 @@
+name: Autofix
+
+# Trims trailing whitespace and adds missing final newlines on pull requests,
+# and pushes the fix to the PR branch as github-actions[bot]. Runs only for
+# branches in this repository: a fork's branch can't be written with this token.
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  whitespace:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.head_ref }}
+
+    - name: Fix whitespace
+      run: python3 .github/scripts/fix-whitespace.py
+
+    - name: Push the fix
+      env:
+        HEAD_REF: ${{ github.head_ref }}
+      run: |
+        if git diff --quiet; then
+          echo "Nothing to fix."
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -am "style: trim trailing whitespace and add final newlines"
+        git push origin "HEAD:${HEAD_REF}"
+        echo "::notice::Whitespace fixed and pushed. Checks don't re-run on a bot commit; push again if you need them on the final head."
