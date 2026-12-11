@@ -1,0 +1,7 @@
+# Keep LF line endings in the working tree on every platform. With
+# core.autocrlf=true (the Git for Windows default) shell scripts, the Makefile
+# and completions would otherwise be checked out with CRLF and break when run
+# from WSL, Git Bash or a Docker build.
+* text=auto eol=lf
+
+*.png binary
