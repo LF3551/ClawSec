@@ -19,17 +19,17 @@ AESGCM::AESGCM(const unsigned char* key, size_t key_len) {
         memset(this->key, 0, 32);
         return;
     }
-    
+
     /* Ensure key is exactly 32 bytes (AES-256) */
     memset(this->key, 0, 32);
-    
+
     if (key_len > 32) {
         fprintf(stderr, "[AESGCM] Warning: Key truncated to 32 bytes\n");
         key_len = 32;
     } else if (key_len < 32) {
         fprintf(stderr, "[AESGCM] Warning: Key padded to 32 bytes\n");
     }
-    
+
     memcpy(this->key, key, key_len);
 }
 

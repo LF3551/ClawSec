@@ -6,12 +6,12 @@
 
 /**
  * AES-256-GCM Authenticated Encryption with Associated Data (AEAD)
- * 
+ *
  * Provides:
  * - Confidentiality: AES-256 encryption
  * - Integrity: GCM authentication tag
  * - Resistance to tampering and forgery
- * 
+ *
  * Thread safety: Each instance should be used by a single thread
  */
 class AESGCM {
@@ -22,7 +22,7 @@ public:
      * @param key_len Length of the key (recommended: 32 bytes for AES-256)
      */
     AESGCM(const unsigned char* key, size_t key_len = 32);
-    
+
     /**
      * Destructor - securely wipes key material
      */
@@ -73,7 +73,7 @@ public:
 
 private:
     unsigned char key[32];
-    
+
     // Prevent copying (key material should not be duplicated)
     AESGCM(const AESGCM&) = delete;
     AESGCM& operator=(const AESGCM&) = delete;
