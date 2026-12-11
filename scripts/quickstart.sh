@@ -24,19 +24,22 @@ echo "1. Start a ClawSec server on port 9999"
 echo "2. Send an encrypted message to it"
 echo "3. Show you the decrypted output"
 echo ""
-read -p "Press Enter to continue..."
+read -r -p "Press Enter to continue..."
+
+# The password goes through the environment, never the command line
+export CLAWSEC_PASSWORD="DemoPassword123"
 
 # Start server in background
 echo ""
 echo "Starting server..."
-(timeout 5 ./src/clawsec -l -p 9999 -k "DemoPassword123" > /tmp/clawsec_demo.txt 2>&1) &
+(timeout 5 ./src/clawsec -l -p 9999 > /tmp/clawsec_demo.txt 2>&1) &
 SERVER_PID=$!
 
 sleep 1
 
 # Send message
 echo "Sending encrypted message..."
-echo "Hello from ClawSec! AES-256-GCM works!" | ./src/clawsec -k "DemoPassword123" localhost 9999
+echo "Hello from ClawSec! AES-256-GCM works!" | ./src/clawsec localhost 9999
 
 sleep 1
 
@@ -57,7 +60,8 @@ echo "Demo complete!"
 echo "================================"
 echo ""
 echo "Try it yourself:"
-echo "  Terminal 1: ./src/clawsec -l -p 8888 -k 'YourPassword'"
-echo "  Terminal 2: echo 'message' | ./src/clawsec -k 'YourPassword' localhost 8888"
+echo "  export CLAWSEC_PASSWORD='YourPassword'   (in both terminals)"
+echo "  Terminal 1: ./src/clawsec -l -p 8888"
+echo "  Terminal 2: echo 'message' | ./src/clawsec localhost 8888"
 echo ""
 echo "Documentation: README.md"

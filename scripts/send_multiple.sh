@@ -1,16 +1,26 @@
 #!/bin/bash
 # Script for sending multiple messages through ClawSec
+#
+#   CLAWSEC_PASSWORD='...' ./send_multiple.sh [server] [port]
+#
+# The password comes from the environment, not the command line, so it
+# doesn't show up in the process list or the shell history.
 
-SERVER="localhost"
-PORT="8888"
-PASSWORD="TestPass123"
+SERVER="${1:-localhost}"
+PORT="${2:-8888}"
+: "${CLAWSEC_PASSWORD:?set CLAWSEC_PASSWORD to the shared password}"
+export CLAWSEC_PASSWORD
 
-# Create named pipe (FIFO)
-FIFO="/tmp/clawsec_fifo_$$"
+# Named pipe (FIFO) in a private directory: a fixed name in /tmp could be
+# created in advance by another user
+DIR=$(mktemp -d) || exit 1
+FIFO="$DIR/fifo"
 mkfifo "$FIFO"
+trap 'rm -rf "$DIR"' EXIT
+trap 'kill "$CLIENT_PID" 2>/dev/null; exit 130' INT TERM
 
 # Start client in background with pipe
-./clawsec -k "$PASSWORD" "$SERVER" "$PORT" < "$FIFO" &
+./clawsec "$SERVER" "$PORT" < "$FIFO" &
 CLIENT_PID=$!
 
 # Open pipe for writing
@@ -25,9 +35,8 @@ while IFS= read -r line; do
     echo "[Sent] $line"
 done
 
-# Close pipe
+# Close the pipe: the client sends what's left, then exits on end of input
 exec 3>&-
-rm -f "$FIFO"
-kill $CLIENT_PID 2>/dev/null
+wait "$CLIENT_PID"
 
 echo "Channel closed."
